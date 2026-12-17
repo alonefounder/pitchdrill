@@ -1,0 +1,4 @@
+sess-*.json
+secrets.json
+.env
+__pycache__/
