@@ -6,7 +6,8 @@ Two human checkpoints by design: the founder edits/approves the question
 set, then accepts or overrides every critique flag. The agent never acts;
 it only prepares the founder.
 """
-import json, os, re, time, uuid
+import json
+import os, os, re, time, uuid
 from flask import Flask, Response, request, session, render_template_string
 
 try:
@@ -20,12 +21,14 @@ KEY_FILE = os.path.join(HERE, "secrets.json")
 def _cfg():
     try:
         c = json.load(open(KEY_FILE))
-        m = c.get("LLM_MODELS") or []
-        if isinstance(m, str): m = [m]
-        m = m + [x for x in ["deepseek-ai/DeepSeek-V4-Flash-0731", "MiniMaxAI/MiniMax-M2.7", "zai-org/GLM-5.3-Flash"] if x not in m]
-        return c.get("LLM_BASE_URL"), c.get("LLM_API_KEY"), m
     except Exception:
-        return None, None, []
+        c = {}
+    base = c.get("LLM_BASE_URL") or os.environ.get("LLM_BASE_URL")
+    key = c.get("LLM_API_KEY") or os.environ.get("LLM_API_KEY")
+    m = c.get("LLM_MODELS") or os.environ.get("LLM_MODELS") or []
+    if isinstance(m, str): m = [x.strip() for x in m.split(",") if x.strip()]
+    m = m + [x for x in ["deepseek-ai/DeepSeek-V4-Flash-0731", "MiniMaxAI/MiniMax-M2.7", "zai-org/GLM-5.3-Flash"] if x not in m]
+    return base, key, m
 
 _client = None
 def client():
